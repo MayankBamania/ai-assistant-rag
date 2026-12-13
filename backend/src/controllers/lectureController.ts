@@ -1,6 +1,31 @@
 import { Request, Response } from 'express';
+import multer from 'multer';
 import * as lectureRepository from '../repositories/lectureRepository';
-import { ingestLecture } from '../services/ingestionService';
+import { ingestLecture, ingestMp4Lecture } from '../services/ingestionService';
+import { uploadVideo } from '../services/storageService';
+
+// ── Multer configuration ──────────────────────────────────────────────────────
+// Memory storage: file bytes land in req.file.buffer — no temp files on disk.
+// 50 MB limit matches Supabase Storage free-plan per-file cap.
+const ALLOWED_MIME_TYPES = new Set([
+  'video/mp4',
+  'video/webm',
+  'video/mpeg',
+  'video/ogg',
+  'video/quicktime',
+]);
+
+export const videoUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50 MB
+  fileFilter: (_req, file, cb) => {
+    if (ALLOWED_MIME_TYPES.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error(`Unsupported file type: ${file.mimetype}. Allowed: mp4, webm, mpeg, ogg, mov`));
+    }
+  },
+});
 
 /**
  * POST /api/courses/:courseId/lectures
@@ -87,5 +112,61 @@ export async function getLectureStatus(req: Request, res: Response): Promise<voi
       console.error('[lectureController] getLectureStatus error:', err);
       res.status(500).json({ error: 'Failed to retrieve lecture status' });
     }
+  }
+}
+
+/**
+ * POST /api/courses/:courseId/lectures/upload
+ *
+ * Accepts a multipart/form-data request with:
+ *   - video  (file)   — the MP4/webm video file
+ *   - title  (string) — lecture title (1–100 chars)
+ *
+ * Flow:
+ *   1. Validate inputs
+ *   2. Upload video buffer to Supabase Storage → get public URL
+ *   3. Insert lecture record (video_type = 'upload')
+ *   4. Fire-and-forget: ingestMp4Lecture handles transcription → chunking → embedding
+ *   5. Return 201 with the new lecture record
+ *
+ * Multer errors (file too large, wrong type) are handled before this function
+ * runs — see the route definition in routes/lectures.ts.
+ */
+export async function createMp4Lecture(req: Request, res: Response): Promise<void> {
+  const courseId = req.params.courseId;
+  const { title } = req.body as Record<string, unknown>;
+  const file = req.file;
+
+  if (!title || typeof title !== 'string' || title.trim().length === 0 || title.trim().length > 100) {
+    res.status(400).json({ error: 'title must be a non-empty string between 1 and 100 characters' });
+    return;
+  }
+
+  if (!file) {
+    res.status(400).json({ error: 'video file is required' });
+    return;
+  }
+
+  try {
+    // Upload to Supabase Storage first to get the public URL
+    const videoUrl = await uploadVideo(file.buffer, courseId, file.mimetype);
+
+    // Insert lecture record with the storage URL
+    const lecture = await lectureRepository.insertLecture({
+      course_id: courseId,
+      title: title.trim(),
+      video_type: 'upload',
+      video_url: videoUrl,
+    });
+
+    // Fire-and-forget: transcription → chunking → embedding → DB
+    ingestMp4Lecture(courseId, lecture.id, videoUrl).catch((err: unknown) => {
+      console.error('[lectureController] MP4 background ingestion error:', err);
+    });
+
+    res.status(201).json(lecture);
+  } catch (err: unknown) {
+    console.error('[lectureController] createMp4Lecture error:', err);
+    res.status(500).json({ error: 'Failed to upload and create lecture' });
   }
 }

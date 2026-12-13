@@ -59,3 +59,13 @@
 .status-error {
   color: var(--color-error);
 }
+
+/* ── Native HTML5 video (uploaded MP4) ── */
+.native-video {
+  width: 100%;
+  height: 100%;
+  max-height: 100vh;
+  object-fit: contain;
+  background: #000;
+  display: block;
+}

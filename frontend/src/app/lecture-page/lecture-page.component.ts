@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ApiService, Lecture } from '../trainer/api.service';
@@ -6,10 +6,6 @@ import { VideoPlayerComponent } from './video-player/video-player.component';
 import { ChatSidebarComponent } from './chat-sidebar/chat-sidebar.component';
 
 function extractYouTubeVideoId(url: string): string | null {
-  // Matches:
-  //   https://www.youtube.com/watch?v=VIDEO_ID
-  //   https://youtu.be/VIDEO_ID
-  //   https://www.youtube.com/embed/VIDEO_ID
   const patterns = [
     /[?&]v=([a-zA-Z0-9_-]{11})/,
     /youtu\.be\/([a-zA-Z0-9_-]{11})/,
@@ -30,11 +26,19 @@ function extractYouTubeVideoId(url: string): string | null {
   styleUrl: './lecture-page.component.scss',
 })
 export class LecturePageComponent implements OnInit {
-  @ViewChild(VideoPlayerComponent) videoPlayer!: VideoPlayerComponent;
+  @ViewChild(VideoPlayerComponent) videoPlayer?: VideoPlayerComponent;
+  @ViewChild('nativeVideo') nativeVideo?: ElementRef<HTMLVideoElement>;
 
   lectureId: string = '';
   courseId: string = '';
+
+  /** Populated for YouTube lectures */
   videoId: string = '';
+  /** Populated for uploaded MP4 lectures */
+  videoUrl: string = '';
+  /** Discriminates which player to render */
+  videoType: 'youtube' | 'upload' = 'youtube';
+
   lecture: Lecture | undefined;
   loading = true;
   error: string | null = null;
@@ -62,7 +66,17 @@ export class LecturePageComponent implements OnInit {
           this.error = 'Lecture not found.';
         } else {
           this.lecture = lecture;
-          this.videoId = extractYouTubeVideoId(lecture.video_url) ?? '';
+
+          if (lecture.video_type === 'upload') {
+            // Uploaded MP4: use native HTML5 <video> — ready immediately
+            this.videoType = 'upload';
+            this.videoUrl = lecture.video_url;
+            this.isPlayerReady = true;
+          } else {
+            // YouTube: use IFrame API player
+            this.videoType = 'youtube';
+            this.videoId = extractYouTubeVideoId(lecture.video_url) ?? '';
+          }
         }
         this.loading = false;
         this.cdr.detectChanges();
@@ -80,6 +94,14 @@ export class LecturePageComponent implements OnInit {
   }
 
   onSeekRequest(seconds: number): void {
-    this.videoPlayer.seekTo(seconds);
+    if (this.videoType === 'upload') {
+      // Seek the native HTML5 video element directly
+      if (this.nativeVideo?.nativeElement) {
+        this.nativeVideo.nativeElement.currentTime = seconds;
+        this.nativeVideo.nativeElement.play();
+      }
+    } else {
+      this.videoPlayer?.seekTo(seconds);
+    }
   }
 }

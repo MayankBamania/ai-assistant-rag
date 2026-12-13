@@ -11,12 +11,32 @@
 
 <!-- Split-screen layout -->
 <div *ngIf="!loading && !error" class="lecture-layout">
+
   <!-- Left panel: video player (60%) -->
   <div class="panel panel-video">
-    <app-video-player
-      [videoId]="videoId"
-      (playerReady)="onPlayerReady()"
-    />
+
+    <!-- YouTube: IFrame API player -->
+    <ng-container *ngIf="videoType === 'youtube'">
+      <app-video-player
+        [videoId]="videoId"
+        (playerReady)="onPlayerReady()"
+      />
+    </ng-container>
+
+    <!-- Uploaded MP4: native HTML5 video -->
+    <ng-container *ngIf="videoType === 'upload'">
+      <video
+        #nativeVideo
+        class="native-video"
+        [src]="videoUrl"
+        controls
+        preload="metadata"
+        aria-label="Lecture video"
+      >
+        Your browser does not support the video element.
+      </video>
+    </ng-container>
+
   </div>
 
   <!-- Right panel: chat sidebar (40%) -->

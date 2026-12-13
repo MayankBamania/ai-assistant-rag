@@ -1,0 +1,229 @@
+<div class="page-shell">
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <!-- Logo -->
+      <a routerLink="/" class="logo-link">
+        <img src="assets/logo.png" alt="Seekho logo" class="logo-img" />
+        <span class="logo-name">Seekho</span>
+      </a>
+
+      <!-- Nav -->
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="#trending-lectures" class="nav-link">Lectures</a>
+        <a href="#persona-workflows" class="nav-link">Video Q&amp;A</a>
+        <a href="#trainer-studio" class="nav-link">Teach</a>
+      </nav>
+
+      <!-- Sign-in CTA -->
+      <button type="button" class="btn-secondary">Sign in</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── Hero ─────────────────────────────────────────────────────────── -->
+    <section class="hero-section">
+      <div class="hero-inner">
+        <p class="hero-eyebrow">Learn. Explore. Evolve.</p>
+        <h1 class="hero-headline">Learn from every lecture, ask anything inside it.</h1>
+        <p class="hero-subheading">
+          Watch trainer-led workshops and query our AI assistant for understanding what was discussed in the video.
+        </p>
+
+
+      </div>
+    </section>
+
+    <!-- ── Dual-Persona showcase ─────────────────────────────────────────── -->
+    <section id="persona-workflows" class="persona-section">
+      <div class="persona-inner">
+
+        <!-- Tab bar -->
+        <div class="tab-bar-wrap">
+          <div role="tablist" class="tab-bar" aria-label="Platform personas">
+            <button
+              role="tab"
+              [attr.aria-selected]="activeTab === 'learner'"
+              [class.active]="activeTab === 'learner'"
+              class="persona-tab"
+              (click)="selectTab('learner')"
+            >
+              <span class="material-symbols-outlined tab-icon" aria-hidden="true">play_circle</span>
+              For learners
+            </button>
+            <button
+              role="tab"
+              [attr.aria-selected]="activeTab === 'trainer'"
+              [class.active]="activeTab === 'trainer'"
+              class="persona-tab"
+              (click)="selectTab('trainer')"
+            >
+              <span class="material-symbols-outlined tab-icon" aria-hidden="true">cloud_upload</span>
+              For trainers
+            </button>
+          </div>
+        </div>
+
+        <!-- Learner panel -->
+        @if (activeTab === 'learner') {
+          <div role="tabpanel" class="persona-panel">
+            <div class="panel-media">
+              <img
+                src="assets/distributed_systems_lecture_image.jpeg"
+                alt="Trainer explaining distributed systems architecture"
+                class="panel-image"
+              />
+              <span class="video-badge">
+                <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: 'FILL' 1">play_arrow</span>
+                14:22
+              </span>
+            </div>
+
+            <div class="panel-content">
+              <span class="panel-tag panel-tag--tertiary">
+                <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                AI Video Q&amp;A
+              </span>
+              <h2 class="panel-headline">{{ ragQuestion }}</h2>
+              <p class="panel-body">{{ ragAnswer }}</p>
+              <div class="panel-actions">
+                <span class="citation-badge">
+                  <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                  {{ ragTimestamp }}
+                </span>
+                <a href="#trending-lectures" class="text-link">Browse lectures →</a>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Trainer panel -->
+        @if (activeTab === 'trainer') {
+          <div role="tabpanel" class="persona-panel">
+            <div class="panel-media">
+              <img
+                src="assets/trainer_studio_lecture_image.jpeg"
+                alt="Independent trainer recording a lecture in a modern studio"
+                class="panel-image"
+              />
+            </div>
+
+            <div class="panel-content">
+              <span class="panel-tag panel-tag--primary">
+                <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
+                Trainer Studio
+              </span>
+              <h2 class="panel-headline">Upload once. Every spoken word becomes searchable.</h2>
+              <p class="panel-body">
+                Drop your lecture video and Seekho automatically generates chapters, transcripts, and a RAG assistant that cites your exact timestamps.
+              </p>
+              <div class="panel-actions">
+                <a routerLink="/trainer" class="btn-primary-pill">
+                  <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
+                  Upload a lecture
+                </a>
+              </div>
+            </div>
+          </div>
+        }
+
+      </div>
+    </section>
+
+    <!-- ── Featured workshops ─────────────────────────────────────────────── -->
+    <section id="trending-lectures" class="workshops-section">
+      <div class="workshops-inner">
+        <div class="workshops-header">
+          <h2 class="workshops-title">Featured workshops</h2>
+          <a href="#trending-lectures" class="text-link">
+            View all
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="workshops-grid">
+          <!-- Card 1 -->
+          <a href="#lecture-go" class="workshop-card">
+            <div class="card-thumb">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrDlW_WLpmEfqZum1KgVGayV_j2G0kFr-uiLnXepSvCVv7UEolY1TT1jDFA8NykInTd8TakZ2veyNXz4GkQ8CPxzt2E2sJQzMCLhXQIJFboKbwEY75V3eQSRJcA1uJLxX_7I4YPAo5MfwV9cu8eO69mU1zJd9TCiZyYc4SEC3MADuEKgPIYmsQyPVT_bTbZZzIAHhHM-XUNhkGh7NkoBj4nu28VGKCM7PJMcLKWjARIuo4oAL2niOipmv-9He-JaoTLn-6KXqEg"
+                alt="Distributed Systems in Go"
+                class="card-img"
+              />
+            </div>
+            <div class="card-info">
+              <h3 class="card-title">Distributed Systems in Go</h3>
+              <p class="card-meta">Elena Rostova · 18 lectures · 6h 20m</p>
+            </div>
+          </a>
+
+          <!-- Card 2 -->
+          <a href="#lecture-figma" class="workshop-card">
+            <div class="card-thumb">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrD743HnCKjYTGC1b5yGy4f02nToXgFOM_gXMLPEPAC4EeKruwZk-_Rikee5DzxgAU3xcmzHeg07GShSmU8fXkHctcmzU6WMEi896ZhBso6KUiT180qXpcljB7ojfrg_OtUIBdZZF31ZfGL3iVRNTGy3JVBGNG9OYmIRl8Kz0hFElKNZoDadXseLlxPx34Hph3CuivuH-D0Cr3X1ixdGtsgR0AHmvqkd51AkAJNc4ZE766BE3FiFew1iy5deVnVy_TY"
+                alt="Figma Variables and Design Tokens"
+                class="card-img"
+              />
+            </div>
+            <div class="card-info">
+              <h3 class="card-title">Figma Variables &amp; Design Tokens</h3>
+              <p class="card-meta">Marcus Chen · 12 lectures · 4h 15m</p>
+            </div>
+          </a>
+
+          <!-- Card 3 -->
+          <a href="#lecture-sql" class="workshop-card">
+            <div class="card-thumb">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrD3Xmjf-WVhOxtt1_yCQcBTf0gQ6lIuLvBxlT30cvXwhlaf5aFpt-Ii4dJe_SdcWddrd0Q9ELxBfj3qZpQQyEstuk3WkEVmQJ_pZ05TW-nN1R3yOqbs-iMmY9vzVK3lIGkohaqI5lrEuH1LjUqFweqdlykWNMoY8_tHtpuUK9DL6o6u-1q-dQKAGtD9pGsZDOeW0y1eEHi5fzoZ3VrjKBnhqSouJYVRFMuZk3anf0W0L21EY2pF1pmcFUWNDO1EcMs"
+                alt="Applied SQL for Analytics"
+                class="card-img"
+              />
+            </div>
+            <div class="card-info">
+              <h3 class="card-title">Applied SQL for Analytics</h3>
+              <p class="card-meta">Priya Nair · 15 lectures · 5h 40m</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Trainer callout ───────────────────────────────────────────────── -->
+    <section id="trainer-studio" class="callout-section">
+      <div class="callout-inner">
+        <div class="callout-text">
+          <h2 class="callout-headline">Teach what you build.</h2>
+          <p class="callout-body">
+            Publish workshops in Trainer Studio with automatic transcripts and AI Q&amp;A built in.
+          </p>
+        </div>
+        <a routerLink="/trainer" class="btn-primary-pill btn-primary-pill--large">
+          <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
+          Open Trainer Studio
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-brand-name">Seekho</span>
+        <span class="footer-brand-tag">· Learn. Explore. Evolve.</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#trending-lectures" class="footer-link">Lectures</a>
+        <a href="#trainer-studio" class="footer-link">Teach</a>
+        <a href="#" class="footer-link">Privacy</a>
+      </nav>
+      <p class="footer-copy">© 2026 Seekho</p>
+    </div>
+  </footer>
+
+</div>

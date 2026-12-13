@@ -38,6 +38,21 @@ export class ApiService {
     return this.http.post<Lecture>(`${this.base}/api/courses/${courseId}/lectures`, { title, youtubeUrl });
   }
 
+  /**
+   * Uploads an MP4 (or other video) file along with a title.
+   * Uses multipart/form-data — do NOT set Content-Type manually;
+   * Angular/the browser sets it with the correct boundary automatically.
+   */
+  uploadMp4Lecture(courseId: string, title: string, file: File): Observable<Lecture> {
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('video', file);
+    return this.http.post<Lecture>(
+      `${this.base}/api/courses/${courseId}/lectures/upload`,
+      formData
+    );
+  }
+
   getLectureStatus(courseId: string, lectureId: string): Observable<{ lectureId: string; ingestionStatus: string }> {
     return this.http.get<{ lectureId: string; ingestionStatus: string }>(
       `${this.base}/api/courses/${courseId}/lectures/${lectureId}/status`

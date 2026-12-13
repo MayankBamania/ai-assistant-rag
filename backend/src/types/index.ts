@@ -1,6 +1,7 @@
 export interface Course {
   id: string;
   title: string;
+  created_at?: string; // ISO 8601 — set by DB DEFAULT now(), optional on insert
 }
 
 export interface Lecture {
@@ -10,6 +11,7 @@ export interface Lecture {
   video_type: 'youtube' | 'upload';
   video_url: string;
   ingestion_status: 'pending' | 'processing' | 'ready' | 'failed';
+  created_at?: string; // ISO 8601 — set by DB DEFAULT now(), optional on insert
 }
 
 export interface Chunk {
@@ -20,6 +22,7 @@ export interface Chunk {
   embedding: number[];       // 768-dim
   timestamp_start: number;   // seconds
   timestamp_end: number;     // seconds
+  created_at?: string;       // ISO 8601 — set by DB DEFAULT now(), optional on insert
 }
 
 export interface SemanticCacheEntry {
