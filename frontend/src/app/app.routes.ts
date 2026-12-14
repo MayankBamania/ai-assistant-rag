@@ -8,6 +8,11 @@ export const routes: Routes = [
       import('./home-page/home-page.component').then((m) => m.HomePageComponent),
   },
   {
+    path: 'auth',
+    loadComponent: () =>
+      import('./auth/auth.component').then((m) => m.AuthComponent),
+  },
+  {
     path: 'trainer',
     loadChildren: () =>
       import('./trainer/trainer.routes').then((m) => m.trainerRoutes),

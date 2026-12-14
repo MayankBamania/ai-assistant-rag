@@ -1,7 +1,21 @@
 export interface Course {
   id: string;
   title: string;
-  created_at?: string; // ISO 8601 — set by DB DEFAULT now(), optional on insert
+  created_at?: string;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  type: 'TRAINER' | 'LEARNER';
+  created_at?: string;
+}
+
+/** User row as stored in DB — includes the hash; never send this to clients. */
+export interface UserRow extends User {
+  password_hash: string;
 }
 
 export interface Lecture {

@@ -5,6 +5,7 @@ import ingestRouter from './routes/ingest';
 import queryRouter from './routes/query';
 import coursesRouter from './routes/courses';
 import lecturesRouter from './routes/lectures';
+import authRouter from './routes/auth';
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:4200' }));
 app.use(express.json());
 
 // Mount routes
+app.use('/api/auth', authRouter);
 app.use('/api/ingest', ingestRouter);
 app.use('/api/query', queryRouter);
 app.use('/api/courses', coursesRouter);

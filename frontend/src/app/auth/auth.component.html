@@ -1,0 +1,309 @@
+<div class="page-shell">
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header class="auth-header">
+    <div class="auth-header-inner">
+      <!-- Logo -->
+      <a routerLink="/" class="logo-link">
+        <img src="assets/logo.png" alt="Seekho logo" class="logo-img" />
+        <span class="logo-name">Seekho</span>
+      </a>
+
+      <!-- Back to home -->
+      <a routerLink="/" class="back-link">
+        <span class="material-symbols-outlined back-icon" aria-hidden="true">arrow_back</span>
+        <span>Back to home</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ── Main ─────────────────────────────────────────────────────────────── -->
+  <main class="auth-main">
+    <div class="auth-card">
+
+      <!-- Heading -->
+      <div class="auth-heading-wrap">
+        <h1 class="auth-heading">{{ heading }}</h1>
+        <p class="auth-subheading">{{ subheading }}</p>
+      </div>
+
+      <!-- Mode switcher tabs -->
+      <div role="tablist" aria-label="Authentication mode" class="mode-switcher">
+        <button
+          role="tab"
+          [attr.aria-selected]="mode === 'signin'"
+          [class.active]="mode === 'signin'"
+          class="mode-tab"
+          (click)="selectMode('signin')"
+        >
+          Sign in
+        </button>
+        <button
+          role="tab"
+          [attr.aria-selected]="mode === 'signup'"
+          [class.active]="mode === 'signup'"
+          class="mode-tab"
+          (click)="selectMode('signup')"
+        >
+          Sign up
+        </button>
+      </div>
+
+      <!-- ── Sign In Panel ─────────────────────────────────────────────── -->
+      @if (mode === 'signin') {
+        <div role="tabpanel" class="auth-panel">
+          <form class="auth-form" (ngSubmit)="onSignIn()">
+
+            <!-- Email -->
+            <div class="field">
+              <label for="signin-email" class="field-label">Email</label>
+              <input
+                id="signin-email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@domain.com"
+                class="field-input"
+                [(ngModel)]="signinEmail"
+                name="signinEmail"
+                required
+              />
+            </div>
+
+            <!-- Password -->
+            <div class="field">
+              <div class="field-label-row">
+                <label for="signin-password" class="field-label">Password</label>
+                <a href="#forgot-password" class="forgot-link">Forgot password?</a>
+              </div>
+              <div class="input-wrap">
+                <input
+                  id="signin-password"
+                  [type]="showSigninPassword ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                  class="field-input"
+                  [(ngModel)]="signinPassword"
+                  name="signinPassword"
+                  required
+                />
+                <button
+                  type="button"
+                  class="visibility-btn"
+                  (click)="showSigninPassword = !showSigninPassword"
+                  [attr.aria-label]="showSigninPassword ? 'Hide password' : 'Show password'"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">
+                    {{ showSigninPassword ? 'visibility_off' : 'visibility' }}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Sign in</button>
+          </form>
+
+          <div class="divider">
+            <span class="divider-line"></span>
+            <span class="divider-label">or</span>
+            <span class="divider-line"></span>
+          </div>
+
+          <button type="button" class="btn-google">
+            <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+            Continue with Google
+          </button>
+        </div>
+      }
+
+      <!-- ── Sign Up Panel ─────────────────────────────────────────────── -->
+      @if (mode === 'signup') {
+        <div role="tabpanel" class="auth-panel">
+          <form class="auth-form" [formGroup]="signupForm" (ngSubmit)="onSignUp()">
+
+            <!-- Role selector -->
+            <div class="field">
+              <span class="field-label">I am joining as a</span>
+              <div class="role-grid">
+                <button
+                  type="button"
+                  class="role-btn"
+                  [class.active]="selectedRole === 'LEARNER'"
+                  (click)="selectRole('LEARNER')"
+                >
+                  <span
+                    class="material-symbols-outlined role-icon"
+                    [class.active-icon]="selectedRole === 'LEARNER'"
+                    aria-hidden="true"
+                  >play_circle</span>
+                  Learner
+                </button>
+                <button
+                  type="button"
+                  class="role-btn"
+                  [class.active]="selectedRole === 'TRAINER'"
+                  (click)="selectRole('TRAINER')"
+                >
+                  <span
+                    class="material-symbols-outlined role-icon"
+                    [class.active-icon]="selectedRole === 'TRAINER'"
+                    aria-hidden="true"
+                  >cloud_upload</span>
+                  Trainer
+                </button>
+              </div>
+            </div>
+
+            <!-- Full name -->
+            <div class="field">
+              <label for="signup-name" class="field-label">Full name</label>
+              <input
+                id="signup-name"
+                type="text"
+                autocomplete="name"
+                placeholder="Ananya Sharma"
+                class="field-input"
+                formControlName="name"
+              />
+              @if (signupForm.get('name')?.invalid && signupForm.get('name')?.touched) {
+                <span class="field-error">Full name is required</span>
+              }
+            </div>
+
+            <!-- Email -->
+            <div class="field">
+              <label for="signup-email" class="field-label">Email</label>
+              <input
+                id="signup-email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@domain.com"
+                class="field-input"
+                formControlName="email"
+              />
+              @if (signupForm.get('email')?.touched) {
+                @if (signupForm.get('email')?.hasError('required')) {
+                  <span class="field-error">Email is required</span>
+                } @else if (signupForm.get('email')?.hasError('email')) {
+                  <span class="field-error">Enter a valid email address</span>
+                }
+              }
+            </div>
+
+            <!-- Phone (optional) -->
+            <div class="field">
+              <label for="signup-phone" class="field-label">
+                Phone number
+                <span class="field-label-optional">(optional)</span>
+              </label>
+              <input
+                id="signup-phone"
+                type="tel"
+                autocomplete="tel"
+                placeholder="+91 98765 43210"
+                class="field-input"
+                formControlName="phone"
+              />
+              @if (signupForm.get('phone')?.hasError('phoneInvalid') && signupForm.get('phone')?.touched) {
+                <span class="field-error">Enter a valid phone number (7–15 digits, optional +)</span>
+              }
+            </div>
+
+            <!-- Password -->
+            <div class="field">
+              <label for="signup-password" class="field-label">Password</label>
+              <div class="input-wrap">
+                <input
+                  id="signup-password"
+                  [type]="showSignupPassword ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="Create a password (8+ characters)"
+                  class="field-input"
+                  formControlName="password"
+                />
+                <button
+                  type="button"
+                  class="visibility-btn"
+                  (click)="showSignupPassword = !showSignupPassword"
+                  [attr.aria-label]="showSignupPassword ? 'Hide password' : 'Show password'"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">
+                    {{ showSignupPassword ? 'visibility_off' : 'visibility' }}
+                  </span>
+                </button>
+              </div>
+
+              <!-- Live strength checklist -->
+              @if (showChecklist) {
+                <ul class="pw-checklist" aria-label="Password requirements">
+                  <li class="pw-check-item" [class.pass]="passwordChecks.minLength">
+                    <span class="material-symbols-outlined pw-check-icon" aria-hidden="true">
+                      {{ passwordChecks.minLength ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    At least 8 characters
+                  </li>
+                  <li class="pw-check-item" [class.pass]="passwordChecks.hasUppercase">
+                    <span class="material-symbols-outlined pw-check-icon" aria-hidden="true">
+                      {{ passwordChecks.hasUppercase ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    One uppercase letter (A–Z)
+                  </li>
+                  <li class="pw-check-item" [class.pass]="passwordChecks.hasLowercase">
+                    <span class="material-symbols-outlined pw-check-icon" aria-hidden="true">
+                      {{ passwordChecks.hasLowercase ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    One lowercase letter (a–z)
+                  </li>
+                  <li class="pw-check-item" [class.pass]="passwordChecks.hasNumber">
+                    <span class="material-symbols-outlined pw-check-icon" aria-hidden="true">
+                      {{ passwordChecks.hasNumber ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    One number (0–9)
+                  </li>
+                  <li class="pw-check-item" [class.pass]="passwordChecks.hasSpecial">
+                    <span class="material-symbols-outlined pw-check-icon" aria-hidden="true">
+                      {{ passwordChecks.hasSpecial ? 'check_circle' : 'radio_button_unchecked' }}
+                    </span>
+                    One special character (!&#64;#$…)
+                  </li>
+                </ul>
+              }
+            </div>
+
+            <button type="submit" class="btn-primary">Create account</button>
+          </form>
+
+          <div class="divider">
+            <span class="divider-line"></span>
+            <span class="divider-label">or</span>
+            <span class="divider-line"></span>
+          </div>
+
+          <button type="button" class="btn-google">
+            <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+            Continue with Google
+          </button>
+        </div>
+      }
+
+    </div>
+  </main>
+
+  <!-- ── Footer ──────────────────────────────────────────────────────────── -->
+  <footer class="auth-footer">
+    <div class="auth-footer-inner">
+      <span class="footer-brand">Seekho · Learn. Explore. Evolve.</span>
+      <span class="footer-copy">© 2026 Seekho</span>
+    </div>
+  </footer>
+
+</div>
